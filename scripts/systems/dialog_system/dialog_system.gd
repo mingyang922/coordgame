@@ -1,2 +1,2 @@
-extends RefCounted
+extends Node
 class_name DialogSystem

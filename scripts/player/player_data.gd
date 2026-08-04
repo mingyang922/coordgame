@@ -2,13 +2,13 @@ extends Resource
 class_name PlayerData
 
 
-@export var title: String = ""
-@export var strength: int = 0
-@export var constitution: int = 0
-@export var insight: int = 0
-@export var agility: int = 0
-@export var speech: int = 0
-@export var free_points: int = 20
+var title: String = ""
+var strength: int = 0
+var constitution: int = 0
+var insight: int = 0
+var agility: int = 0
+var speech: int = 0
+var free_points: int = 20
 
 
 # clear all attributes
@@ -29,8 +29,12 @@ func apply_preset(preset_data: PlayerData):
 	agility += preset_data.agility
 	speech += preset_data.speech
 	free_points += preset_data.free_points
+	EventBus.player_data_changed.emit(PlayerData)
 
 
 func total_spent() -> int:
 	return strength + constitution + insight + agility + speech
 	
+
+# TODO: still need to implement multiple attribute changer
+# cause we need to emit signal
