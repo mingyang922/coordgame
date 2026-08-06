@@ -1,4 +1,4 @@
-# DialogSystem 数据模型结构
+# DialogSystem
 
 ## 概述
 
@@ -172,7 +172,7 @@ func _dialog_system() -> DialogSystem:
 
 ```
 HIDDEN → TYPING → AWAITING_ADVANCE → HIDDEN
-                  ↘ CHOICE → HIDDEN
+				  ↘ CHOICE → HIDDEN
 ```
 
 关键行为：
