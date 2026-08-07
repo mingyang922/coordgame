@@ -126,7 +126,7 @@ entries = Array[DialogEntry]([SubResource("show_1"), SubResource("say_1"), SubRe
 
 - `SayEntry` / `ChoiceEntry` 是阻塞指令：发出 `line_requested` / `choice_requested` 后等待 `advance()` / `select_option()`。
 - `CharacterEntry`、`JumpEntry` 是非阻塞指令：发出对应信号后立即继续。
-- 对话开始/结束时切换 `GameManager.game_state` 为 `DIALOG` / `EXPLORE`。
+- `GameManager` 订阅 `dialog_started` / `dialog_finished`，自行把 `game_state` 切换为 `DIALOG` / `EXPLORE`。
 
 EventBus 信号：`dialog_started`、`line_requested`、`character_requested`、`event_triggered`、`choice_requested`、`option_selected`、`scene_changed`、`dialog_finished`。
 
@@ -136,7 +136,7 @@ EventBus 信号：`dialog_started`、`line_requested`、`character_requested`、
 
 - `DialogSystem`：导演，只负责按 `entries` 推进流程并发信号，不感知按钮、打字机、立绘节点。
 - `DialogBox`（CanvasLayer）：演员，订阅 EventBus 信号做展示，处理输入后通过 `advance()` / `select_option()` 回报“演完了”。
-- `GameManager.game_state`：对话期间为 `DIALOG`，用于后续玩家锁定、暂停移动等流程判断，UI 不需要自己管。
+- `GameManager.game_state`：由 `GameManager` 根据 EventBus 信号维护；对话期间为 `DIALOG`，用于后续玩家锁定、暂停移动等流程判断，UI 和 `DialogSystem` 都不需要自己管。
 
 ### 连接方式
 

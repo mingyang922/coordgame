@@ -39,7 +39,6 @@ func open(scene: DialogScene) -> void:
 	_current_scene = scene
 	_current_index = 0
 	_state = DialogState.PLAYING
-	GameManager.game_state = GameManager.GameState.DIALOG
 	EventBus.dialog_started.emit(scene)
 	_process_current_entry()
 
@@ -158,5 +157,4 @@ func _finish() -> void:
 	_current_scene = null
 	_current_index = 0
 	_state = DialogState.IDLE
-	GameManager.game_state = GameManager.GameState.EXPLORE
 	EventBus.dialog_finished.emit(finished)
