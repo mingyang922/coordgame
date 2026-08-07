@@ -44,16 +44,18 @@ get_tree().get_first_node_in_group("movement_system")
 
 | 字典 | 键 | 值 | 说明 |
 |---|---|---|---|
-| `entities` | `Node` | `{"is_player": bool}` | 已注册实体，标记是否为玩家 |
+| `entities` | `Node` | `{"kind": StringName, "data": Resource}` | 已注册实体，`kind` 为 `player` / `enemy` / `npc`，`data` 存放对应资源 |
 | `occupied_positions` | `Vector2i` | `Node` | 当前占用表，格子坐标 → 实体 |
 
 ## 公开 API
 
 | 方法 | 签名 | 说明 |
 |---|---|---|
-| 注册实体 | `register_entity(entity: Node, is_player: bool = false)` | 登记实体并写入当前格子占用 |
+| 注册实体 | `register_entity(entity: Node, kind: StringName = &"entity", data: Resource = null)` | 登记实体并写入当前格子占用，`kind` 取 `player` / `enemy` / `npc` |
 | 注销实体 | `unregister_entity(entity: Node)` | 清除占用并移除登记 |
 | 移动请求 | `request_move(entity: Node, direction: Vector2i) -> bool` | 仲裁一次移动，成功返回 `true` 并更新占用/发信号 |
+| 占用实体查询 | `get_entity_at(grid_pos: Vector2i) -> Node` | 返回目标格上的实体，无占用返回 `null` |
+| 实体类型查询 | `get_entity_kind(entity: Node) -> StringName` | 返回实体的 `kind` |
 | 格子占用查询 | `is_tile_occupied(grid_pos: Vector2i, exclude: Node) -> bool` | 目标格是否被其他实体占用 |
 | 边界检测 | `is_within_bounds(world_pos: Vector2) -> bool` | 当前恒返回 `true`（TODO，待接入真实地图） |
 | 世界转网格 | `world_to_grid(world_pos: Vector2) -> Vector2i` | `round(pos / grid_size)` |
@@ -65,11 +67,15 @@ get_tree().get_first_node_in_group("movement_system")
 
 1. 实体未注册 → 返回 `false`。
 2. 计算当前格 `world_to_grid(position)` 与目标格 `current + direction`。
-3. 目标格被其他实体占用（排除自身）→ 返回 `false`。
+3. 目标格被其他实体占用（排除自身）时按类型分支：
+   - 玩家目标格是 NPC → 发 `EventBus.npc_interacted(npc, target_grid)`，返回 `false`。
+   - 玩家/敌人目标格是对方 → 发 `EventBus.enemy_encountered(enemy, target_grid)`，返回 `false`。
+   - 其他占用冲突 → 返回 `false`。
 4. 目标超出边界 → 返回 `false`。
 5. 更新 `occupied_positions`：清除当前格，写入目标格。
 6. 发信号：玩家发 `EventBus.player_moved(target_grid)`，敌人发 `EventBus.enemy_moved(entity, target_grid)`。
-7. 返回 `true`，由实体自己播放移动动画。
+7. 检查玩家上/下/左/右四邻格，发现 enemy 时发一次 `EventBus.enemy_encountered(enemy, enemy_grid)`。
+8. 返回 `true`，由实体自己播放移动动画。
 
 注意：移动失败不会修改占用表，实体原地等待下一次请求。
 
@@ -83,7 +89,7 @@ get_tree().get_first_node_in_group("movement_system")
 
 ```gdscript
 grid_position = movement_system.world_to_grid(position)
-movement_system.register_entity(self, true)
+movement_system.register_entity(self, &"player")
 ```
 
 ### 状态机
@@ -122,7 +128,7 @@ PlayerController 输入
 
 ```gdscript
 grid_position = movement_system.world_to_grid(position)
-movement_system.register_entity(self, false)
+movement_system.register_entity(self, &"enemy", enemy_data)
 ```
 
 ### 巡逻逻辑
@@ -149,12 +155,14 @@ IDLE ──(move_timer >= move_interval)──> 计算到下一途经点的方�
 
 ## 信号
 
-由 `MovementSystem` 在移动成功后通过 `EventBus` 发出：
+由 `MovementSystem` 在移动判定或移动成功后通过 `EventBus` 发出：
 
 | 信号 | 参数 | 触发条件 |
 |---|---|---|
 | `player_moved` | `target_grid: Vector2i` | 玩家实体移动成功 |
-| `enemy_moved` | `entity: Node, target_grid: Vector2i` | 非玩家实体移动成功 |
+| `enemy_moved` | `enemy: Node, target_grid: Vector2i` | 非玩家实体移动成功 |
+| `npc_interacted` | `npc: Node, target_grid: Vector2i` | 玩家尝试进入 NPC 所在格 |
+| `enemy_encountered` | `enemy: Node, target_grid: Vector2i` | 玩家与 enemy 四方向相邻，或玩家/敌人尝试走进对方格 |
 
 订阅示例：
 

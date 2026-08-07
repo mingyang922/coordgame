@@ -6,6 +6,7 @@ enum MoveState { IDLE, MOVING }
 @export var waypoints: Array[Vector2i]         # grid waypoints
 @export var move_interval: float = 1.0
 @export var move_duration: float = 0.2
+@export var enemy_data: EnemyData
 
 var current_state: MoveState = MoveState.IDLE
 var path_index: int = 0
@@ -19,7 +20,7 @@ var grid_position: Vector2i
 func _ready():
 	if movement_system:
 		grid_position = movement_system.world_to_grid(position)
-		movement_system.register_entity(self, false)
+		movement_system.register_entity(self, &"enemy", enemy_data)
 
 func _physics_process(delta):
 	match current_state:

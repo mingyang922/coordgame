@@ -1,7 +1,10 @@
 extends Node
 
+# movement
 signal player_moved(target_grid: Vector2i)
-signal enemy_moved(entity: Node, target_grid: Vector2i)
+signal enemy_moved(enemy: Node, target_grid: Vector2i)
+signal enemy_encountered(enemy: Node, target_grid: Vector2i)
+signal npc_interacted(npc: Node, target_grid: Vector2i)
 
 # dialog
 signal dialog_started(scene: DialogScene)

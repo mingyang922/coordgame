@@ -27,7 +27,7 @@ var buffered_direction: Vector2i = Vector2i.ZERO
 func _ready():
 	if movement_system:
 		grid_position = movement_system.world_to_grid(position)
-		movement_system.register_entity(self, true)
+		movement_system.register_entity(self, &"player")
 
 
 func _physics_process(delta):
