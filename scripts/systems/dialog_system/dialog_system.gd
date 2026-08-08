@@ -28,6 +28,13 @@ func unregister_scene(id: StringName) -> void:
 	_scenes_by_id.erase(id)
 
 
+func open_by_id(id: StringName) -> void:
+	if _scenes_by_id.has(id):
+		open(_scenes_by_id[id])
+	else:
+		push_warning("DialogSystem: 找不到场景 %s" % id)
+
+
 func open(scene: DialogScene) -> void:
 	if scene == null:
 		push_warning("DialogSystem: 不能打开空场景")
