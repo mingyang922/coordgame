@@ -20,4 +20,15 @@ signal option_selected(option: DialogOption, index: int)
 signal scene_changed(from_scene: DialogScene, to_scene: DialogScene)
 signal dialog_finished(scene: DialogScene)
 
+# inventory requests
+signal inventory_add_requested(item_id: StringName, amount: int)
+signal inventory_remove_requested(item_id: StringName, amount: int)
+signal inventory_use_requested(item_id: StringName)
+signal inventory_snapshot_requested
+
+# inventory updates
+signal inventory_changed(item: ItemData, current_amount: int, delta: int)
+signal inventory_snapshot_updated(stacks: Array[InventoryStackData])
+signal inventory_operation_rejected(item_id: StringName, reason: StringName)
+
 signal player_data_changed(new_data: PlayerData)
