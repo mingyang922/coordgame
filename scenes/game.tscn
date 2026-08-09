@@ -1,7 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://bb66pquh15g2b"]
+[gd_scene load_steps=3 format=3 uid="uid://bb66pquh15g2b"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/dialog_system.tscn" id="1_dialog_system"]
+[ext_resource type="PackedScene" path="res://scenes/components/inventory_manager.tscn" id="2_inventory_manager"]
 
 [node name="Game" type="Node2D" unique_id=2000284671]
 
 [node name="DialogSystem" parent="." instance=ExtResource("1_dialog_system")]
+
+[node name="InventoryManager" parent="." instance=ExtResource("2_inventory_manager")]
