@@ -13,6 +13,10 @@ var _current_index: int = 0
 
 func _ready() -> void:
 	add_to_group("dialog_system")
+	EventBus.dialog_open_requested.connect(open_by_id)
+	EventBus.dialog_advance_requested.connect(advance)
+	EventBus.dialog_option_selection_requested.connect(select_option)
+	EventBus.dialog_close_requested.connect(close)
 	for scene in scenes:
 		register_scene(scene)
 
@@ -20,6 +24,9 @@ func _ready() -> void:
 func register_scene(scene: DialogScene) -> void:
 	if scene == null or scene.id.is_empty():
 		push_warning("DialogSystem: 忽略无效场景")
+		return
+	if _scenes_by_id.has(scene.id) and _scenes_by_id[scene.id] != scene:
+		push_warning("DialogSystem: 场景 id 重复 %s" % scene.id)
 		return
 	_scenes_by_id[scene.id] = scene
 
@@ -65,10 +72,15 @@ func select_option(index: int) -> void:
 		push_warning("DialogSystem: 非法选项索引 %d" % index)
 		return
 	var option := choice.options[index]
+	if option == null:
+		push_warning("DialogSystem: 选项资源为空")
+		return
 	EventBus.option_selected.emit(option, index)
 	for game_event in option.game_events:
-		if game_event != null:
-			EventBus.event_triggered.emit(game_event)
+		if game_event == null or game_event.event_name.is_empty():
+			push_warning("DialogSystem: 忽略未命名的 GameEventData")
+			continue
+		EventBus.event_triggered.emit(game_event)
 	if not option.next_entry_id.is_empty():
 		_jump_to_entry(option.next_entry_id)
 	elif not option.next_scene_id.is_empty():
@@ -94,11 +106,20 @@ func _process_current_entry() -> void:
 		return
 
 	var entry := _current_scene.entries[_current_index]
+	if entry == null:
+		push_warning("DialogSystem: 忽略空指令")
+		_current_index += 1
+		_process_current_entry()
+		return
 	match entry:
 		SayEntry:
 			_state = DialogState.WAITING_LINE
 			EventBus.line_requested.emit(entry.speaker, entry.text)
 		ChoiceEntry:
+			if entry.options.is_empty():
+				push_warning("DialogSystem: 选项指令不能为空")
+				_finish()
+				return
 			_state = DialogState.WAITING_CHOICE
 			EventBus.choice_requested.emit(entry.options)
 		CharacterEntry:

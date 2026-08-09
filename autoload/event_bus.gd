@@ -7,6 +7,10 @@ signal enemy_encountered(enemy: Node, target_grid: Vector2i)
 signal npc_interacted(npc: Node, target_grid: Vector2i)
 
 # dialog
+signal dialog_open_requested(scene_id: StringName)
+signal dialog_advance_requested
+signal dialog_option_selection_requested(index: int)
+signal dialog_close_requested
 signal dialog_started(scene: DialogScene)
 signal line_requested(speaker: DialogCharacterData, text: String)
 signal character_requested(entry: CharacterEntry)
