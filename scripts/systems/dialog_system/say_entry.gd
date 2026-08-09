@@ -1,5 +1,5 @@
 extends DialogEntry
 class_name SayEntry
 
-@export var speaker: StringName
-@export var text: String
+@export var speaker: DialogCharacterData
+@export_multiline var text: String

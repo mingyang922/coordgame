@@ -66,8 +66,9 @@ func select_option(index: int) -> void:
 		return
 	var option := choice.options[index]
 	EventBus.option_selected.emit(option, index)
-	if option.event != null:
-		EventBus.event_triggered.emit(option.event)
+	for game_event in option.game_events:
+		if game_event != null:
+			EventBus.event_triggered.emit(game_event)
 	if not option.next_entry_id.is_empty():
 		_jump_to_entry(option.next_entry_id)
 	elif not option.next_scene_id.is_empty():
